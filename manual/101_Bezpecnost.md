@@ -925,7 +925,7 @@ Reálnou IP přečte aplikace z hlavičky `X-Forwarded-For` **pouze tehdy**, kdy
 Pro **deliverabilitu** (aby gmail / o365 / seznam vaše maily nepoznačily jako
 spam) doporučujeme aktivovat DKIM:
 
-1. Vygenerujte RSA klíč: `openssl genrsa -out private/dkim/myucto.pem 2048`
+1. Vygenerujte klíč RSA-3072: `openssl genrsa -out private/dkim/myucto.pem 3072`
 2. Public key → DNS TXT záznam `myucto._domainkey.vase-domena.cz`
 3. V `cfg.php → smtp.dkim.enabled => true`
 4. Restart služby

@@ -510,9 +510,10 @@ final class MailerDbTemplateSubjectTest extends TestCase
 
         try {
             $sslConfig = self::opensslConfigArgs();
+            // § 101.11.8 předepisuje RSA-3072. Symfony DkimSigner podepisuje jen rsa-sha256.
             $privateKey = openssl_pkey_new([
                 'private_key_type' => OPENSSL_KEYTYPE_RSA,
-                'private_key_bits' => 2048,
+                'private_key_bits' => 3072,
             ] + $sslConfig);
             self::assertNotFalse($privateKey, 'openssl_pkey_new selhal — chybí openssl.cnf? ' . self::opensslErrors());
             $pem = '';
@@ -575,6 +576,7 @@ final class MailerDbTemplateSubjectTest extends TestCase
             self::assertSame(1, $appender->calls);
             self::assertIsString($appender->rawMessage);
             self::assertStringContainsString('DKIM-Signature:', $appender->rawMessage);
+            self::assertStringContainsString('a=rsa-sha256', $appender->rawMessage);
             self::assertStringContainsString('Content-ID:', $appender->rawMessage);
             self::assertStringContainsString('name=qr_payment', $appender->rawMessage);
             self::assertStringContainsString('src=3D"cid:', $appender->rawMessage);
