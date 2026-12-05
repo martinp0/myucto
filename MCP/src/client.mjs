@@ -21,6 +21,11 @@
 
 import { randomBytes } from 'node:crypto';
 
+import { preferHybridGroups } from './tls-groups.mjs';
+
+// Dřív než první fetch: Node má vlastní OpenSSL a systémový openssl.cnf nečte.
+preferHybridGroups();
+
 const DEFAULTS = {
   maxRps: 8,
   maxConcurrent: 3,

@@ -415,7 +415,7 @@ pwsh -File cmd\cron-payroll-period-export-worker.ps1 -Limit 1
 
 ## Docker
 
-V rootu projektu je `Dockerfile` (multi-stage: node → composer → php:8.5-apache)
+V rootu projektu je `Dockerfile` (multi-stage: node → composer → php:8.5-apache-trixie)
 a `docker-compose.yml` se službami **app** + **db** (MariaDB 11.8) + volitelně
 **redis** (profile).
 
@@ -437,7 +437,7 @@ a `cfg.docker.php` přeskočí). Po dokončení běží aplikace na
 
 ```bash
 cmd/docker-build.sh --no-cache    # po změnách v Dockerfile / composer.json / pnpm-lock.yaml
-cmd/docker-build.sh --pull        # pull nových verzí base images (php:8.5-apache, mariadb:11.8)
+cmd/docker-build.sh --pull        # pull nových verzí base images (php:8.5-apache-trixie, mariadb:11.8)
 ```
 
 ### One-click instalace z GHCR (bez local buildu)

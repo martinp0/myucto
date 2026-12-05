@@ -1,4 +1,7 @@
+import { preferHybridGroups } from './tls-groups.mjs';
 import { VERSION } from './version.mjs';
+
+preferHybridGroups();
 
 export const RELEASE_API_URL = 'https://api.github.com/repos/radekhulan/myucto/releases/latest';
 

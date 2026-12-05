@@ -602,7 +602,7 @@ Každé nové přihlášení z klientské domény vyžaduje nové ověření. Ex
 
 ### 3.12.9 Image: Alpine/nginx (výchozí) a Debian
 
-Pro hosting s omezeným diskem a pamětí je výchozí image **Alpine/nginx**: `php:8.5-fpm-alpine` + nginx + php-fpm místo Debian/Apache. Funkčně je identický (stejné API, `.htaccess` přeložený 1:1 do konfigurace nginx), jen štíhlejší.
+Pro hosting s omezeným diskem a pamětí je výchozí image **Alpine/nginx**: `php:8.5-fpm-alpine3.24` + nginx + php-fpm místo Debian/Apache (`php:8.5-apache-trixie`). Funkčně je identický (stejné API, `.htaccess` přeložený 1:1 do konfigurace nginx), jen štíhlejší.
 
 | Metrika | Debian/Apache (fallback) | **Alpine/nginx (výchozí)** |
 |---|---|---|

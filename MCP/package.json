@@ -19,7 +19,7 @@
     "start": "node src/index.mjs",
     "build": "node build.mjs",
     "test": "node --test --test-concurrency=8",
-    "check": "node --check src/index.mjs && node --check src/client.mjs && node --check src/tools.mjs && node --check src/update.mjs && node --check src/version.mjs && node --test --test-concurrency=8"
+    "check": "node --check src/index.mjs && node --check src/client.mjs && node --check src/tls-groups.mjs && node --check src/tools.mjs && node --check src/update.mjs && node --check src/version.mjs && node --test --test-concurrency=8"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1"

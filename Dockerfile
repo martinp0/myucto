@@ -42,7 +42,10 @@ RUN composer dump-autoload --optimize --classmap-authoritative \
 FROM node:24-bookworm-slim AS mcp-node
 
 # ---------- Stage 3: runtime ----------
-FROM php:8.5-apache AS runtime
+# Trixie má OpenSSL 3.5 (X25519MLKEM768). Plovoucí php:8.5-apache by směl
+# spadnout na bookworm, a to je OpenSSL 3.0 bez hybridu. nginx tu není;
+# Apache TLS neukončuje, seznam skupin je klientský přes OPENSSL_CONF.
+FROM php:8.5-apache-trixie AS runtime
 
 # librsvg2-bin (~30–50 MB i s cairo/pango/gdk-pixbuf deps) je FALLBACK pro konverzi
 # SVG loga dodavatele, když Imagick nemá SVG delegate. Pro menší image lze vypnout
@@ -53,6 +56,7 @@ ARG INSTALL_RSVG=1
 # extensions. Handles apt deps, parallel builds, PECL packages and the
 # install-modules race condition that bites raw `docker-php-ext-install` on PHP 8.5.
 COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+COPY docker/openssl-hybrid-groups.sh /tmp/openssl-hybrid-groups.sh
 
 # Imagick (+~34 MiB i s ImageMagick delegáty, měřeno) není kosmetika: je to jediná
 # cesta k náhledům PDF dokumentů (ThumbnailGenerator — GD umí jen rastr) a jediná
@@ -64,15 +68,19 @@ COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensio
 RUN install-php-extensions \
         pdo_mysql gd mbstring intl zip opcache exif bcmath redis sodium soap imagick \
  && apt-get update \
- && apt-get install -y --no-install-recommends tini cron mariadb-client libstdc++6 poppler-utils \
+ && apt-get install -y --no-install-recommends tini cron mariadb-client libstdc++6 poppler-utils openssl \
  && if [ "$INSTALL_RSVG" = "1" ]; then \
         apt-get install -y --no-install-recommends librsvg2-bin; \
     fi \
+ && sh /tmp/openssl-hybrid-groups.sh /usr/local/etc/myucto/openssl.cnf \
+ && rm -f /tmp/openssl-hybrid-groups.sh \
+ && apt-get purge -y openssl \
  && a2enmod rewrite headers deflate expires \
  && rm -f /etc/apache2/mods-enabled/mpm_* \
  && a2enmod mpm_prefork \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
+ENV OPENSSL_CONF=/usr/local/etc/myucto/openssl.cnf
 # mariadb-client = mariadb-dump (~20 MB) — vyžaduje ho cron-backup.php pro
 # denní DB dump (kritická úloha). Per issue #34 bez něj fail out-of-the-box
 # na fresh deployi a uživatel nemá jak ho doinstalovat persistentně.
